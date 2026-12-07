@@ -36,14 +36,23 @@ exports.handler = async (event) => {
     } else {
       const t = await (await fetch('https://api.deezer.com/track/' + id)).json();
       if (!t || t.error) return json(404, { error: 'song not found' });
-      let genre = null;
-      try {
-        const a = await (await fetch('https://api.deezer.com/album/' + t.album.id)).json();
-        genre = a.genres?.data?.[0]?.name || null;
-      } catch {}
+
+      // Your saved BPM / genre (shared across all events) comes first
+      let mem = {};
+      try { mem = (await db(`song_memory?track_id=eq.${id}&select=bpm,genre`))[0] || {}; } catch {}
+
+      let genre = mem.genre || null;
+      if (!genre) {
+        try {
+          const a = await (await fetch('https://api.deezer.com/album/' + t.album.id)).json();
+          genre = a.genres?.data?.[0]?.name || null;
+        } catch {}
+      }
+      const bpm = mem.bpm || (t.bpm ? Math.round(t.bpm) : null);
+
       const ins = await db('requests', { method: 'POST', body: JSON.stringify({
         event: ev, track_id: id, title: t.title_short || t.title, artist: t.artist?.name || '',
-        cover: t.album?.cover_small || null, bpm: t.bpm ? Math.round(t.bpm) : null, genre
+        cover: t.album?.cover_small || null, bpm, genre
       })});
       row = ins[0];
     }
