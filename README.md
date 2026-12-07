@@ -8,6 +8,21 @@ Guests scan a QR code, search a song, and request it. The DJ sees every request 
 - **Database:** Supabase (free plan)
 - **Hosting + backend functions:** Netlify (free plan), deployed from this GitHub repo
 
+- 1. Guest link (put this in the QR code)
+
+https://djsideb.netlify.app/request?e=EVENTCODE
+
+2. Your DJ console
+
+https://djsideb.netlify.app/dj
+
+This link never changes. Open it and type the same EVENTCODE in the box at the top, then press Enter. The console remembers it for next time.
+
+Example for a wedding:
+
+QR link: https://djsideb.netlify.app/request?e=sharma-wedding
+Console box: sharma-wedding
+
 ---
 
 ## How it works
